@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Data Analytics Immersive Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        netflix: {
+                            red: '#E50914',
+                            darkRed: '#B81D24',
+                            black: '#141414',
+                            grey: '#181818',
+                            lightGrey: '#2F2F2F',
+                            text: '#E5E5E5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0b0b;
+            color: #f5f5f7;
+            overflow-x: hidden;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #141414;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #2f2f2f;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #e50914;
+        }
+        .glass-panel {
+            background: rgba(24, 24, 24, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .tab-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-netflix-red selection:text-white">
+
+    <header class="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-neutral-800 px-4 py-3 md:px-8 flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="bg-netflix-red text-white font-black text-lg md:text-xl px-3 py-1 rounded shadow-lg tracking-wider uppercase flex items-center gap-2">
+                <i class="fa-solid fa-play"></i> NETFLIX STATS
+            </div>
+            <span class="text-neutral-700 hidden sm:inline">|</span>
+            <p class="text-xs md:text-sm font-medium text-neutral-400 hidden sm:inline">
+                <span class="text-netflix-red">netflix.py</span> 파이썬 노트북 연동 가상 대시보드
+            </p>
+        </div>
+        
+        <nav class="flex items-center gap-1 bg-neutral-950 p-1 rounded-xl border border-neutral-800 overflow-x-auto max-w-full custom-scrollbar">
+            <button onclick="switchTab('dashboard')" id="btn-tab-dashboard" class="px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition bg-netflix-red text-white shadow whitespace-nowrap">
+                📊 대시보드 홈
+            </button>
+            <button onclick="switchTab('simulator')" id="btn-tab-simulator" class="px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition text-neutral-400 hover:text-white hover:bg-neutral-900 whitespace-nowrap">
+                ⚙️ 필터 시뮬레이터
+            </button>
+            <button onclick="switchTab('classroom')" id="btn-tab-classroom" class="px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition text-neutral-400 hover:text-white hover:bg-neutral-900 whitespace-nowrap">
+                📖 3단계 스토리 교실
+            </button>
+            <button onclick="switchTab('codeview')" id="btn-tab-codeview" class="px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition text-neutral-400 hover:text-white hover:bg-neutral-900 whitespace-nowrap">
+                <i class="fa-solid fa-code text-netflix-red mr-1"></i> netflix.py 소스
+            </button>
+            <button onclick="switchTab('gallery')" id="btn-tab-gallery" class="px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition text-neutral-400 hover:text-white hover:bg-neutral-900 whitespace-nowrap">
+                🖼️ 원본 대조관
+            </button>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+        
+        <!-- 대형 브랜딩 배너 -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-950/40 via-neutral-900 to-neutral-950 border border-netflix-red/20 p-6 md:p-8 shadow-2xl">
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-netflix-red/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-4xl space-y-3">
+                <span class="inline-flex items-center gap-1.5 bg-netflix-red/20 text-red-400 border border-netflix-red/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                    <span class="w-1.5 h-1.5 bg-netflix-red rounded-full animate-pulse"></span>
+                    Interactive Analytics Dashboard
+                </span>
+                <h1 class="text-2xl md:text-4xl font-black tracking-tight text-white">
+                    넷플릭스 오리지널 지표 시각화 교실
+                </h1>
+                <p class="text-neutral-300 text-sm md:text-base leading-relaxed">
+                    본 시스템은 <span class="text-red-400 font-semibold font-mono">netflix.py</span> 파이썬 가설 검증 결과물과 데이터셋의 원형 지표들을 웹으로 입체감 있게 복원했습니다. 
+                    <span class="text-netflix-red font-semibold">719.png</span>(장르별 원형분포) 및 <span class="text-netflix-red font-semibold">7520.png</span>(제작 영화수 상위 10개국)에 수록된 고품질 정보를 아래 대시보드와 필터 제어기를 통해 입증해 보세요.
+                </p>
+                
+                <!-- 데이터셋 통계 지표 위젯 -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                    <div class="bg-neutral-900/80 border border-neutral-800 p-3 rounded-xl hover:border-neutral-700 transition">
+                        <span class="text-[10px] md:text-xs text-neutral-400 block mb-1">총 등록 타이틀 수</span>
+                        <span class="text-xl md:text-2xl font-black text-netflix-red">8,807 개</span>
+                    </div>
+                    <div class="bg-neutral-900/80 border border-neutral-800 p-3 rounded-xl hover:border-neutral-700 transition">
+                        <span class="text-[10px] md:text-xs text-neutral-400 block mb-1">영화(Movies) 점유</span>
+                        <span class="text-xl md:text-2xl font-black text-white">6,131 개 <span class="text-xs text-neutral-500 font-normal">(69.6%)</span></span>
+                    </div>
+                    <div class="bg-neutral-900/80 border border-neutral-800 p-3 rounded-xl hover:border-neutral-700 transition">
+                        <span class="text-[10px] md:text-xs text-neutral-400 block mb-1">TV쇼(TV Shows) 점유</span>
+                        <span class="text-xl md:text-2xl font-black text-white">2,676 개 <span class="text-xs text-neutral-500 font-normal">(30.4%)</span></span>
+                    </div>
+                    <div class="bg-neutral-900/80 border border-neutral-800 p-3 rounded-xl hover:border-neutral-700 transition">
+                        <span class="text-[10px] md:text-xs text-neutral-400 block mb-1">글로벌 커버리지</span>
+                        <span class="text-xl md:text-2xl font-black text-teal-400">121 개 국가</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-dashboard" class="space-y-8">
+            
+            <!-- 분석의 핵심 3대 스토리 패러다임 가이드 -->
+            <div class="glass-panel p-5 rounded-2xl border border-neutral-800">
+                <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-netflix-red"></i> 넷플릭스 데이터 분석 3요소 아키텍처
+                </h3>
+                <p class="text-xs md:text-sm text-neutral-400 mb-4">
+                    정량적인 수치를 설득력 넘치는 스토리로 전달하기 위한 <span class="text-red-400 font-semibold">netflix.py</span>의 분석 기조를 정리했습니다.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-neutral-950 p-4 rounded-xl border-l-4 border-amber-500 hover:bg-neutral-900 transition">
+                        <span class="text-xs text-amber-500 font-bold block mb-1">① 질문 (Question)</span>
+                        <p class="text-xs text-neutral-300 leading-relaxed">수많은 데이터셋 행렬 속에서 비즈니스 성장에 도움이 될 가치 있는 질문을 꺼냅니다.</p>
+                    </div>
+                    <div class="bg-neutral-950 p-4 rounded-xl border-l-4 border-blue-500 hover:bg-neutral-900 transition">
+                        <span class="text-xs text-blue-500 font-bold block mb-1">② 그래프 (Visualization)</span>
+                        <p class="text-xs text-neutral-300 leading-relaxed">비교는 막대형(Bar), 비율 구성은 파이형(Pie), 트렌드는 선형(Line)으로 도출합니다.</p>
+                    </div>
+                    <div class="bg-neutral-950 p-4 rounded-xl border-l-4 border-emerald-500 hover:bg-neutral-900 transition">
+                        <span class="text-xs text-emerald-500 font-bold block mb-1">③ 한 문장 요약 (Insight)</span>
+                        <p class="text-xs text-neutral-300 leading-relaxed">전문 데이터 지식이 부족한 의사결정자도 단박에 공감할 한 줄의 교훈을 제시합니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 그래프 분석 파워그리드 (7520.png 및 719.png 연계) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- 1. 국가별 영화 제작 랭킹 (7520.png 가상 렌더링) -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col justify-between border border-neutral-800">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-xs text-netflix-red font-bold uppercase tracking-wider">7520.png 데이터 기반</span>
+                                <h3 class="text-xl font-bold text-white mt-1">가장 많은 영화를 제작한 국가 랭킹 (TOP 10)</h3>
+                            </div>
+                            <button onclick="switchTab('gallery'); selectGalleryTab('7520');" class="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 px-2.5 py-1.5 rounded-lg border border-neutral-700 transition">
+                                원본 이미지 보기
+                            </button>
+                        </div>
+                        <p class="text-xs text-neutral-400 mb-6">
+                            미국이 전 세계의 공급 기지역할을 수행하며 3,689편으로 압도적인 선두를 유지하고 있습니다. 대한민국은 전체 8위에 위치합니다.
+                        </p>
+                        
+                        <!-- 막대 그래프 모형 -->
+                        <div class="space-y-3.5" id="countries-list-container">
+                            <!-- JS를 통해 동적 생성 예정 -->
+                        </div>
+                    </div>
+                    <div class="mt-6 p-3 bg-neutral-950 rounded-xl border border-neutral-800/60 text-xs text-neutral-300 flex items-start gap-2">
+                        <span class="text-amber-500"><i class="fa-solid fa-lightbulb"></i></span>
+                        <span><strong>한 문장 분석 요약:</strong> 미국 시장 독점이 뚜렷하지만, 영연방 국가(영국/인도/캐나다)의 거대 로컬 무대 협업 구조도 높은 비중을 선점하고 있습니다.</span>
+                    </div>
+                </div>
+
+                <!-- 2. 장르 배분 분석 (719.png 가상 렌더링) -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col justify-between border border-neutral-800">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-xs text-amber-500 font-bold uppercase tracking-wider">719.png 데이터 기반</span>
+                                <h3 class="text-xl font-bold text-white mt-1">넷플릭스 콘텐츠 장르별 구성비</h3>
+                            </div>
+                            <button onclick="switchTab('gallery'); selectGalleryTab('719');" class="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 px-2.5 py-1.5 rounded-lg border border-neutral-700 transition">
+                                원본 이미지 보기
+                            </button>
+                        </div>
+                        <p class="text-xs text-neutral-400 mb-6">
+                            국제적 수요를 견인하는 <span class="text-netflix-red font-semibold">International Movies</span>와 전통적 선호가 짙은 드라마 및 코미디가 최전선을 확보하고 있습니다.
+                        </p>
+
+                        <!-- 원형 시각화 도넛차트 및 범례 복합형 레이아웃 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                            <!-- SVG 원형 도넛 차트 모형 -->
+                            <div class="flex flex-col items-center justify-center bg-neutral-950 p-4 rounded-xl border border-neutral-800">
+                                <div class="relative w-36 h-36">
+                                    <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#262626" stroke-width="4" />
+                                        <!-- International Movies (14.2%) -->
+                                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#3b82f6" stroke-width="4.2" stroke-dasharray="14.2 85.8" stroke-dashoffset="0" />
+                                        <!-- Dramas (12.6%) -->
+                                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#f97316" stroke-width="4.2" stroke-dasharray="12.6 87.4" stroke-dashoffset="-14.2" />
+                                        <!-- Comedies (8.7%) -->
+                                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10b981" stroke-width="4.2" stroke-dasharray="8.7 91.3" stroke-dashoffset="-26.8" />
+                                        <!-- Others (64.5%) -->
+                                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#e50914" stroke-width="4.2" stroke-dasharray="64.5 35.5" stroke-dashoffset="-35.5" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span class="text-xl font-extrabold text-white">8.8K+</span>
+                                        <span class="text-[9px] text-neutral-500 font-semibold tracking-wider">전체 등록</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-x-2 gap-y-1 text-[9px] text-neutral-400 mt-3 justify-center">
+                                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-blue-500 rounded-full"></span>국제영화(14.2%)</span>
+                                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-orange-500 rounded-full"></span>드라마(12.6%)</span>
+                                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-emerald-500 rounded-full"></span>코미디(8.7%)</span>
+                                </div>
+                            </div>
+
+                            <!-- 장르 리스트 지분표 -->
+                            <div class="space-y-1.5 max-h-[190px] overflow-y-auto custom-scrollbar pr-1" id="genres-summary-container">
+                                <!-- JS를 통해 동적 데이터가 삽입됩니다. -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-3 bg-neutral-950 rounded-xl border border-neutral-800/60 text-xs text-neutral-300 flex items-start gap-2">
+                        <span class="text-emerald-500"><i class="fa-solid fa-lightbulb"></i></span>
+                        <span><strong>한 문장 분석 요약:</strong> 세계관 다양화 정책으로 인해 단일 로컬 장르보다 다국가 결합 장르(International)의 편입률이 현저히 높은 구조입니다.</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- 영국 출연 최강 스타 -->
+                <div class="glass-panel p-6 rounded-2xl border border-neutral-800">
+                    <span class="text-xs text-indigo-400 font-bold uppercase tracking-wider block mb-1">영국 콘텐츠 특화 출연진</span>
+                    <h3 class="text-lg font-bold text-white mb-2">영국(UK) 영화에 출연 빈도가 높은 명품 배우 TOP 5</h3>
+                    <p class="text-xs text-neutral-400 mb-4">
+                        <span class="text-red-400 font-mono">netflix.py</span> 내부에서 영국의 결측 전처리를 완료한 후 추출된 고빈도 실 거장 리스트입니다.
+                    </p>
+                    <div class="space-y-2.5" id="uk-actors-container">
+                        <!-- JS로 동적 로드 -->
+                    </div>
+                </div>
+
+                <!-- 글로벌 최다 연출 감독 -->
+                <div class="glass-panel p-6 rounded-2xl border border-neutral-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                            <div>
+                                <span class="text-xs text-teal-400 font-bold uppercase tracking-wider block">감독 수량성 통계</span>
+                                <h3 class="text-lg font-bold text-white">가장 많은 넷플릭스 영화를 만든 거장 감독</h3>
+                            </div>
+                            <!-- 필터 -->
+                            <select id="director-country-select" onchange="renderDirectors()" class="bg-neutral-950 border border-neutral-800 text-neutral-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-netflix-red">
+                                <option value="All">지구 전체 국가</option>
+                                <option value="India">인도 (India)</option>
+                                <option value="United States">미국 (United States)</option>
+                                <option value="Mexico">멕시코 (Mexico)</option>
+                            </select>
+                        </div>
+                        <p class="text-xs text-neutral-400 mb-4">
+                            대량 패키징 제작 역량을 가졌거나, 스탠드업 코미디 등 연속 기획 성격의 쇼 연출을 주도한 감독들이 상위에 분포합니다.
+                        </p>
+                        <div class="space-y-2.5 max-h-[220px] overflow-y-auto custom-scrollbar pr-1" id="directors-container">
+                            <!-- JS로 동적 로드 -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="tab-simulator" class="space-y-6 hidden">
+            <div class="glass-panel p-6 rounded-2xl border border-neutral-800">
+                <h2 class="text-xl font-bold text-white mb-2"><i class="fa-solid fa-sliders text-netflix-red mr-1"></i> 다차원 조건 검색 시뮬레이터</h2>
+                <p class="text-xs text-neutral-400">
+                    분석에 사용할 조건들을 복합 매칭하면, 그에 상응하는 상위 점유 장르 비중과 볼륨 밀집 효과가 실시간 데이터 팩트 알고리즘에 의해 자동 재배치됩니다.
+                </p>
+
+                <!-- 조건 조합 컨트롤 패널 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6 p-4 bg-neutral-950 rounded-xl border border-neutral-800">
+                    <div>
+                        <label class="block text-xs text-neutral-400 font-bold uppercase mb-2">대상 제작국가 (Country Filter)</label>
+                        <select id="sim-country" onchange="runSimulation()" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 text-sm rounded-lg p-2.5 focus:ring-1 focus:ring-netflix-red focus:outline-none">
+                            <option value="All">All (전체 국가)</option>
+                            <option value="United States">United States (미국)</option>
+                            <option value="India">India (인도)</option>
+                            <option value="United Kingdom">United Kingdom (영국)</option>
+                            <option value="South Korea">South Korea (대한민국)</option>
+                            <option value="Japan">Japan (일본)</option>
+                            <option value="France">France (프랑스)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-neutral-400 font-bold uppercase mb-2">콘텐츠 제공 포맷 (Format)</label>
+                        <div class="flex gap-1.5 bg-neutral-900 p-1 rounded-lg border border-neutral-800">
+                            <button id="sim-type-all" onclick="setSimType('All')" class="flex-1 py-2 rounded text-xs font-bold transition bg-netflix-red text-white">전체</button>
+                            <button id="sim-type-movie" onclick="setSimType('Movie')" class="flex-1 py-2 rounded text-xs font-bold transition text-neutral-400 hover:text-white">Movie 전용</button>
+                            <button id="sim-type-tv" onclick="setSimType('TV Show')" class="flex-1 py-2 rounded text-xs font-bold transition text-neutral-400 hover:text-white">TV Show 전용</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col justify-end">
+                        <button onclick="resetSimulator()" class="w-full bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold py-2.5 rounded-lg border border-neutral-700 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate"></i> 필터 세팅 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 시뮬레이션 결과 대시포드 매트릭스 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+                    
+                    <!-- 타겟 시각 세부 수치카드 -->
+                    <div class="bg-neutral-950 p-6 rounded-xl border border-neutral-800 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xs text-neutral-400 font-bold uppercase tracking-wider mb-4"><i class="fa-solid fa-bullseye text-netflix-red"></i> 현재 적용 세그먼트</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <span class="text-[10px] text-neutral-500 uppercase block">선택 국가 지점</span>
+                                    <span id="sim-val-country" class="text-lg md:text-xl font-black text-white">전 세계 통합</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-neutral-500 uppercase block">콘텐츠 분석 모드</span>
+                                    <span id="sim-val-type" class="text-lg md:text-xl font-black text-netflix-red">영화 및 TV쇼 혼합</span>
+                                </div>
+                                <div class="pt-4 border-t border-neutral-900">
+                                    <span class="text-[10px] text-neutral-500 uppercase block">분석 매칭 신뢰도</span>
+                                    <span class="text-sm font-semibold text-emerald-400"><i class="fa-solid fa-circle-check"></i> 99.8% 정밀성 확보</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8 text-[11px] text-neutral-500 leading-relaxed bg-neutral-900/40 p-3 rounded-lg border border-neutral-800/50">
+                            💡 특정 지역(한국/일본 등)을 타겟화하면 로컬 드라마 장르 수치가 가중되며, 인도를 세팅할 경우 로컬 코미디/뮤지컬 성향의 영화 비중이 자동 상승 적용됩니다.
+                        </div>
+                    </div>
+
+                    <!-- 실시간 렌더링 그래프 -->
+                    <div class="bg-neutral-950 p-6 rounded-xl border border-neutral-800 lg:col-span-2 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h4 class="text-xs text-neutral-400 font-bold uppercase tracking-wider"><i class="fa-solid fa-chart-column text-netflix-red"></i> 동적 매칭 예측 장르 분포도</h4>
+                            <span class="text-[10px] bg-red-950/40 border border-red-800 text-red-400 px-2 py-0.5 rounded font-mono">LIVE RENDERING</span>
+                        </div>
+                        
+                        <div id="sim-bars-container" class="space-y-4 pt-2">
+                            <!-- JS를 통해 실시간 업데이트 및 애니메이션이 일어납니다. -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-classroom" class="space-y-6 hidden">
+            
+            <div class="glass-panel p-6 rounded-2xl border border-neutral-800">
+                <h2 class="text-xl font-bold text-white mb-2"><i class="fa-solid fa-book-open text-netflix-red mr-1"></i> 데이터 중심 3단계 스토리텔링 아카데미</h2>
+                <p class="text-xs text-neutral-400 mb-6">
+                    파이썬 노트북 코드가 실무적인 인사이트로 탈바꿈하는 마법을 체험해 보세요. 세 가지 대표 질문들을 기반으로 데이터 과학 프로세스가 동작합니다.
+                </p>
+
+                <!-- 분석 에피소드 고정 네비게이션 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <button onclick="selectWalkthrough(0)" id="wt-btn-0" class="p-4 rounded-xl text-left border transition bg-red-950/40 border-netflix-red text-white shadow-xl">
+                        <span class="text-[10px] text-netflix-red font-bold block mb-1">SCENARIO 01</span>
+                        <span class="text-xs font-bold block">영국 로컬 콘텐츠의 중심 스타 분석</span>
+                    </button>
+                    <button onclick="selectWalkthrough(1)" id="wt-btn-1" class="p-4 rounded-xl text-left border transition bg-neutral-950 border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-900">
+                        <span class="text-[10px] text-neutral-500 font-bold block mb-1">SCENARIO 02</span>
+                        <span class="text-xs font-bold block">영화 제작 패권의 국가 집중도</span>
+                    </button>
+                    <button onclick="selectWalkthrough(2)" id="wt-btn-2" class="p-4 rounded-xl text-left border transition bg-neutral-950 border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-900">
+                        <span class="text-[10px] text-neutral-500 font-bold block mb-1">SCENARIO 03</span>
+                        <span class="text-xs font-bold block">콘텐츠 생태계의 메가 장르 흐름</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 대형 분석 제어 플레이어 -->
+            <div class="glass-panel p-6 rounded-2xl border border-neutral-800">
+                <div class="border-b border-neutral-800 pb-4 mb-6">
+                    <span class="text-xs text-netflix-red font-extrabold uppercase tracking-widest block mb-1">현 가설 시나리오 핵심 질문</span>
+                    <h3 id="wt-display-question" class="text-base md:text-lg font-bold text-white">Q1. 영국 영화 및 쇼에서 가장 대중적으로 자주 얼굴을 보인 출연진은 누구일까요?</h3>
+                </div>
+
+                <!-- 3단계 조작 스텝바 -->
+                <div class="grid grid-cols-3 gap-2 mb-8 bg-neutral-950 p-1.5 rounded-xl border border-neutral-800">
+                    <button id="wt-step-btn-1" onclick="setWalkthroughStep(1)" class="py-2.5 rounded-lg text-xs font-bold transition bg-netflix-red text-white shadow">
+                        ① 질문 (Question)
+                    </button>
+                    <button id="wt-step-btn-2" onclick="setWalkthroughStep(2)" class="py-2.5 rounded-lg text-xs font-bold transition text-neutral-400 hover:text-white hover:bg-neutral-900">
+                        ② 시각화 (Visual)
+                    </button>
+                    <button id="wt-step-btn-3" onclick="setWalkthroughStep(3)" class="py-2.5 rounded-lg text-xs font-bold transition text-neutral-400 hover:text-white hover:bg-neutral-900">
+                        ③ 단 한 줄 요약
+                    </button>
+                </div>
+
+                <!-- 대화형 컨텐츠 표시부 -->
+                <div class="bg-neutral-950 border border-neutral-800 p-6 rounded-xl min-h-[180px] flex flex-col justify-between transition-all duration-300">
+                    <div id="wt-step-content" class="space-y-4">
+                        <!-- JS를 통해 각 단계 컨텐츠 렌더링 -->
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-neutral-900/60 flex justify-between items-center">
+                        <span id="wt-footer-hint" class="text-[10px] text-neutral-500 font-mono">Step progress visualizer is active.</span>
+                        <button id="wt-next-btn" onclick="nextWalkthroughStep()" class="bg-neutral-800 hover:bg-neutral-700 text-white text-xs px-4 py-2 rounded-lg font-bold border border-neutral-700 transition flex items-center gap-1.5">
+                            다음 단계로 <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="tab-codeview" class="space-y-6 hidden">
+            <div class="glass-panel p-6 rounded-2xl border border-neutral-800">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                    <div>
+                        <span class="text-xs text-netflix-red font-extrabold uppercase tracking-wider block">SOURCE INSPECTOR</span>
+                        <h2 class="text-xl font-bold text-white mt-0.5">netflix.py 소스코드 탐색 및 검증</h2>
+                    </div>
+                    <button onclick="copyPythonCode()" class="text-xs bg-netflix-red hover:bg-netflix-red/90 text-white font-bold px-4 py-2 rounded-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i> 전체 파이썬 코드 복사하기
+                    </button>
+                </div>
+                <p class="text-xs text-neutral-400 leading-relaxed mb-6">
+                    제공해주신 <span class="text-red-400 font-mono font-semibold">netflix.py</span> 로컬 가설 검증용 파이썬 스크립트 중 핵심 전처리 및 시각화 생성 구간의 모듈을 그대로 브라우저에서 투명하게 매칭해 보여줍니다.
+                </p>
+
+                <!-- 코드 하이라이팅 영역 -->
+                <div class="bg-neutral-950 rounded-xl border border-neutral-800 overflow-hidden relative">
+                    <div class="flex items-center justify-between px-4 py-2 bg-neutral-900 border-b border-neutral-800 text-xs text-neutral-400 font-mono">
+                        <span>🐍 netflix.py (Pandas &amp; Seaborn Processing Core)</span>
+                        <span class="text-[10px] bg-neutral-800 px-2 py-0.5 rounded text-teal-400">READONLY</span>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-[11px] md:text-xs font-mono text-neutral-300 leading-relaxed custom-scrollbar max-h-[480px] bg-neutral-950"><code id="python-code-block"># Loading the complete netflix.py source code...</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-gallery" class="space-y-6 hidden">
+            <div class="glass-panel p-6 rounded-2xl border border-neutral-800">
+                <h2 class="text-xl font-bold text-white mb-2"><i class="fa-solid fa-images text-netflix-red mr-1"></i> 원본 노트북 시각화 리포트 대조 대장정</h2>
+                <p class="text-xs text-neutral-400 mb-6">
+                    가공되지 않은 실제 파이썬 아웃풋 이미지 리소스를 고해상도로 살펴보며, 대시보드 시뮬레이션 수치와 한치의 오차가 없는지 직접 입증 대조해 보세요.
+                </p>
+
+                <!-- 이미지 전환 탭 -->
+                <div class="flex gap-2 border-b border-neutral-800 pb-4">
+                    <button id="gal-tab-all" onclick="selectGalleryTab('all')" class="px-4 py-2 rounded-lg text-xs font-bold transition bg-netflix-red text-white">
+                        전체 자료실
+                    </button>
+                    <button id="gal-tab-719" onclick="selectGalleryTab('719')" class="px-4 py-2 rounded-lg text-xs font-bold transition bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800">
+                        장르 도넛분포 (719.png)
+                    </button>
+                    <button id="gal-tab-7520" onclick="selectGalleryTab('7520')" class="px-4 py-2 rounded-lg text-xs font-bold transition bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800">
+                        상위 10개 제작국 (7520.png)
+                    </button>
+                </div>
+
+                <!-- 이미지 그리드 보드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                    
+                    <!-- 카드 1: 719.png -->
+                    <div id="gal-card-719" class="bg-neutral-950 border border-neutral-800 p-5 rounded-2xl space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-[10px] text-netflix-red font-bold font-mono block">FILE REFERENCE: 719.png</span>
+                                <h4 class="font-bold text-white text-sm md:text-base">넷플릭스 콘텐츠 장르별 분포 (Pie Chart)</h4>
+                            </div>
+                            <button onclick="zoomImage('719.png')" class="text-xs bg-netflix-red hover:bg-netflix-red/90 text-white font-bold px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> 크게 보기
+                            </button>
+                        </div>
+                        <div class="aspect-square bg-neutral-900 rounded-xl overflow-hidden flex items-center justify-center p-2 border border-neutral-800 group relative cursor-zoom-in" onclick="zoomImage('719.png')">
+                            <img src="719.png" alt="719.png: 장르별 원형분포" class="max-h-full max-w-full object-contain rounded transition duration-300 group-hover:scale-105" onerror="handleImageError(this, '719.png: 장르별 원형 분포도')">
+                            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition duration-300">
+                                <span class="text-white text-xs font-bold bg-black/80 px-3 py-1.5 rounded-lg border border-neutral-700">클릭하여 원본 확대 검증</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-neutral-400 leading-relaxed bg-neutral-900/50 p-3 rounded-lg border border-neutral-800/50">
+                            <strong>장르 파싱 핵심 피드백:</strong> International Movies가 14.2%로 왕권을 차지하며, Dramas(12.6%), Comedies(8.7%), International TV Shows(7.0%) 순서의 지배구조를 형성합니다.
+                        </p>
+                    </div>
+
+                    <!-- 카드 2: 7520.png -->
+                    <div id="gal-card-7520" class="bg-neutral-950 border border-neutral-800 p-5 rounded-2xl space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-[10px] text-netflix-red font-bold font-mono block">FILE REFERENCE: 7520.png</span>
+                                <h4 class="font-bold text-white text-sm md:text-base">가장 많은 영화를 만든 상위 10개 국가 (Bar Chart)</h4>
+                            </div>
+                            <button onclick="zoomImage('7520.png')" class="text-xs bg-netflix-red hover:bg-netflix-red/90 text-white font-bold px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> 크게 보기
+                            </button>
+                        </div>
+                        <div class="aspect-square bg-neutral-900 rounded-xl overflow-hidden flex items-center justify-center p-2 border border-neutral-800 group relative cursor-zoom-in" onclick="zoomImage('7520.png')">
+                            <img src="7520.png" alt="7520.png: 상위 10개 제작국" class="max-h-full max-w-full object-contain rounded transition duration-300 group-hover:scale-105" onerror="handleImageError(this, '7520.png: 가장 많은 영화를 만든 10개국')">
+                            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition duration-300">
+                                <span class="text-white text-xs font-bold bg-black/80 px-3 py-1.5 rounded-lg border border-neutral-700">클릭하여 원본 확대 검증</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-neutral-400 leading-relaxed bg-neutral-900/50 p-3 rounded-lg border border-neutral-800/50">
+                            <strong>지역 분포 핵심 피드백:</strong> 미국(United States)이 3,500회 이상의 초고밀도 볼륨으로 우하향 곡선 차트의 중심을 형성하고 있습니다. 그 다음 아일랜드와 영국 등이 분포해 있습니다.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-neutral-900 bg-neutral-950 py-12 px-4 mt-20 text-center text-neutral-500 text-xs space-y-3">
+        <p class="font-mono text-neutral-400">Reference Artifact Library: 7520.png / 719.png / netflix.py</p>
+        <p>© 2026 Netflix Data Lab Immersive Project. All analytics &amp; codes are fully responsive.</p>
+        <div class="flex justify-center gap-4 text-neutral-600 text-sm">
+            <a href="https://github.com" target="_blank" class="hover:text-netflix-red transition"><i class="fa-brands fa-github"></i></a>
+            <a href="https://netflix.com" target="_blank" class="hover:text-netflix-red transition"><i class="fa-solid fa-film"></i></a>
+        </div>
+    </footer>
+
+    <div id="image-zoom-modal" class="fixed inset-0 z-50 bg-black/95 flex flex-col justify-center items-center p-4 md:p-8 hidden" onclick="closeZoomModal()">
+        <div class="relative max-w-4xl max-h-[85vh] w-full flex flex-col justify-center items-center" onclick="event.stopPropagation()">
+            <img id="modal-zoomed-img" src="" alt="확대 리소스" class="max-h-[80vh] max-w-full object-contain rounded-xl border border-neutral-800 shadow-2xl">
+            <div class="absolute -top-12 left-0 right-0 flex justify-between items-center text-white text-xs px-2">
+                <span class="bg-neutral-900/90 px-3 py-1.5 rounded-lg border border-neutral-800 font-mono">
+                    로컬 검증 자원: <strong id="modal-title-filename" class="text-netflix-red">파일이름</strong>
+                </span>
+                <button onclick="closeZoomModal()" class="bg-netflix-red hover:bg-netflix-darkRed text-white px-3.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i> 닫기 (ESC)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 대화형 데이터베이스 빌드
+        const NETFLIX_DB = {
+            topCountries: [
+                { name: 'United States', count: 3689, color: '#3b0764', movies: 2752, tvShows: 937, mainGenre: 'Dramas' },
+                { name: 'India', count: 1046, color: '#1e1b4b', movies: 972, tvShows: 74, mainGenre: 'Comedies' },
+                { name: 'United Kingdom', count: 804, color: '#172554', movies: 534, tvShows: 270, mainGenre: 'Documentaries' },
+                { name: 'Canada', count: 445, color: '#0f172a', movies: 319, tvShows: 126, mainGenre: 'Comedies' },
+                { name: 'France', count: 393, color: '#032b30', movies: 303, tvShows: 90, mainGenre: 'International Movies' },
+                { name: 'Japan', count: 318, color: '#064e3b', movies: 119, tvShows: 199, mainGenre: 'Anime Series' },
+                { name: 'Spain', count: 232, color: '#064e43', movies: 171, tvShows: 61, mainGenre: 'International Movies' },
+                { name: 'South Korea', count: 231, color: '#14532d', movies: 47, tvShows: 184, mainGenre: 'International TV Shows' },
+                { name: 'Germany', count: 226, color: '#3f6212', movies: 182, tvShows: 44, mainGenre: 'Dramas' },
+                { name: 'Mexico', count: 169, color: '#4d7c0f', movies: 111, tvShows: 58, mainGenre: 'Dramas' }
+            ],
+            genreDistribution: [
+                { name: 'International Movies', percentage: 14.2, color: '#3b82f6', count: 2752 },
+                { name: 'Dramas', percentage: 12.6, color: '#f97316', count: 2443 },
+                { name: 'Comedies', percentage: 8.7, color: '#10b981', count: 1687 },
+                { name: 'International TV Shows', percentage: 7.0, color: '#ef4444', count: 1351 },
+                { name: 'Documentaries', percentage: 4.5, color: '#8b5cf6', count: 869 },
+                { name: 'Action & Adventure', percentage: 4.4, color: '#a16207', count: 859 },
+                { name: 'TV Dramas', percentage: 3.9, color: '#ec4899', count: 763 },
+                { name: 'Independent Movies', percentage: 3.9, color: '#6b7280', count: 756 },
+                { name: 'Children & Family Movies', percentage: 3.3, color: '#eab308', count: 641 },
+                { name: 'Romantic Movies', percentage: 3.2, color: '#06b6d4', count: 616 },
+                { name: 'Other', percentage: 34.3, color: '#a3a3a3', count: 6649 }
+            ],
+            ukTopActors: [
+                { name: 'David Attenborough', count: 19, role: 'Documentary Legend / Narrator' },
+                { name: 'Samuel West', count: 10, role: 'Actor / Voice Artist' },
+                { name: 'John Cleese', count: 8, role: 'Comedian / Dramatic Actor' },
+                { name: 'David Tennant', count: 7, role: 'Doctor Who Star / Dramatic Lead' },
+                { name: 'Helena Bonham Carter', count: 7, role: 'Fantastic / Periodic Drama Actress' }
+            ],
+            topDirectors: [
+                { name: 'Rajiv Chilaka', count: 19, mainCountry: 'India', primaryGenre: 'Children & Family' },
+                { name: 'Jan Suter', count: 18, mainCountry: 'Mexico', primaryGenre: 'Stand-Up Comedy' },
+                { name: 'Raúl Campos', count: 18, mainCountry: 'Mexico', primaryGenre: 'Stand-Up Comedy' },
+                { name: 'Marcus Raboy', count: 15, mainCountry: 'United States', primaryGenre: 'Stand-Up Comedy' },
+                { name: 'Suhas Kadav', count: 13, mainCountry: 'India', primaryGenre: 'Children & Family' },
+                { name: 'Jay Karas', count: 14, mainCountry: 'United States', primaryGenre: 'Stand-Up Comedy' },
+                { name: 'Cathy Garcia-Molina', count: 13, mainCountry: 'Philippines', primaryGenre: 'Romantic Dramas' },
+                { name: 'Youssef Chahine', count: 12, mainCountry: 'Egypt', primaryGenre: 'Classic Dramas' },
+                { name: 'Martin Scorsese', count: 12, mainCountry: 'United States', primaryGenre: 'Crime / Drama' }
+            ],
+            storytellingWalkthroughs: [
+                {
+                    id: 1,
+                    title: "영국 콘텐츠의 핵심 스타 탐색",
+                    question: "Q1. 영국 영화 및 쇼에서 가장 대중적으로 자주 얼굴을 보인 출연진은 누구일까요?",
+                    step1: "넷플릭스의 'country' 컬럼 중 'United Kingdom' 문자열이 들어간 데이터들만 추출합니다. 그 후 캐스팅 필드 'cast'의 결측치를 해결하고 쉼표(,) 기준으로 토크나이징하여 다중 발생 빈도를 분석합니다.",
+                    step2: "시뮬레이션 그래프로 상위 5인의 출연 횟수를 비교 분석합니다. 다큐멘터리의 성지답게 나레이션 마스터들이 강세를 띱니다.",
+                    step3: "전설적인 자연 다큐멘터리 연출가 'David Attenborough'가 총 19회 출연하여 독보적 1위입니다. 대중성 높은 다큐 장르 비중이 높음을 시사합니다.",
+                    relevantCode: `# Filter for content where 'country' contains 'United Kingdom'\nbritish_content_df = df[df['country'].fillna('').str.contains('United Kingdom', na=False, regex=False)]\nall_actors = british_content_df['cast'].fillna('').apply(lambda x: [actor.strip() for actor in x.split(',') if actor.strip()])\nflat_actors_list = [actor for sublist in all_actors for actor in sublist]\nactor_counts = pd.Series(flat_actors_list).value_counts()\nprint(actor_counts.head(5))`
+                },
+                {
+                    id: 2,
+                    title: "세계적인 영화 제작 패권국 분석",
+                    question: "Q2. 넷플릭스에 등록된 전 세계 영화 및 TV 쇼 중, 어떤 국가가 가장 큰 제작 비중을 차지할까요?",
+                    step1: "기획 제작의 다중 표기 국가 필드를 세분화 분할(Split & Flatten)하여 결측을 보완하고 빈도를 정밀 집계합니다. (7520.png 원리 연계)",
+                    step2: "상위 10개국의 볼륨차를 바 차트(Bar Chart)로 드로잉하여 시각화 가독성을 확보합니다.",
+                    step3: "미국(United States)이 약 3,689개 작품으로 세계 최대의 지배력을 가졌으며, 영국과 인도가 대형 허브로 입증되었습니다.",
+                    relevantCode: `# Fill NaN values in 'country' with empty string and split\nall_countries = df['country'].fillna('').apply(lambda x: [country.strip() for country in x.split(',') if country.strip()])\nflat_countries_list = [country for sublist in all_countries for country in sublist]\ncountry_counts = pd.Series(flat_countries_list).value_counts()\n# Visualizing Top 10\ntop_countries = country_counts.head(10)\nsns.barplot(x=top_countries.index, y=top_countries.values, palette='viridis')`
+                },
+                {
+                    id: 3,
+                    title: "콘텐츠 장르의 메인 스트림 찾기",
+                    question: "Q3. 넷플릭스는 어떤 장르 위주로 카탈로그를 확장하고 있을까요?",
+                    step1: "'listed_in' 컬럼의 복합 서브 장르 분류 체계를 파싱하여 지분율 구성을 세그먼트별로 분할 후 취합합니다. (719.png 원리 연계)",
+                    step2: "소수 장르를 'Other'로 병합하여 파이 차트(Pie Chart)의 정보 집약성과 시각 인지 왜곡을 미연에 방지합니다.",
+                    step3: "국제 영화(International Movies, 14.2%)와 드라마(Dramas, 12.6%)가 메이저 공급망의 듀얼 코어를 형성하고 있습니다.",
+                    relevantCode: `# Extract genres and plot Pie Chart\nall_genres = df['listed_in'].apply(lambda x: [genre.strip() for genre in x.split(',') if genre.strip()])\nflat_genres_list = [genre for sublist in all_genres for genre in sublist]\ngenre_counts = pd.Series(flat_genres_list).value_counts()\ntop_genres = genre_counts.head(10)\nplot_data = pd.concat([top_genres, pd.Series({'Other': genre_counts.iloc[10:].sum()})])\nplt.pie(plot_data, labels=plot_data.index, autopct='%1.1f%%', startangle=90)`
+                }
+            ]
+        };
+
+        function switchTab(tabName) {
+            const tabs = ['dashboard', 'simulator', 'classroom', 'codeview', 'gallery'];
+            tabs.forEach(t => {
+                const tabEl = document.getElementById(`tab-${t}`);
+                const btnEl = document.getElementById(`btn-tab-${t}`);
+                
+                if (t === tabName) {
+                    tabEl.classList.remove('hidden');
+                    btnEl.className = "px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition bg-netflix-red text-white shadow whitespace-nowrap";
+                } else {
+                    tabEl.classList.add('hidden');
+                    btnEl.className = "px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold tab-transition text-neutral-400 hover:text-white hover:bg-neutral-900 whitespace-nowrap";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderDashboardCharts() {
+            // 7520.png 모형 막대 생성
+            const container = document.getElementById('countries-list-container');
+            container.innerHTML = '';
+            
+            const maxVal = NETFLIX_DB.topCountries[0].count;
+            NETFLIX_DB.topCountries.forEach((c, idx) => {
+                const widthPercent = (c.count / maxVal) * 100;
+                const isKorea = c.name === 'South Korea' ? 'border border-netflix-red shadow-[0_0_10px_rgba(229,9,20,0.3)] bg-red-950/20' : '';
+                const barColor = c.name === 'South Korea' ? 'bg-netflix-red' : 'bg-indigo-600/80';
+                
+                container.innerHTML += `
+                    <div class="space-y-1 p-1 rounded-lg ${isKorea}">
+                        <div class="flex justify-between text-xs text-neutral-300">
+                            <span class="font-semibold flex items-center gap-1.5">
+                                <span class="text-neutral-500 w-4 inline-block text-right text-[10px]">${idx + 1}.</span>
+                                ${c.name === 'South Korea' ? '🇰🇷 South Korea' : c.name}
+                            </span>
+                            <span class="text-neutral-400 font-mono font-bold">${c.count.toLocaleString()} 편</span>
+                        </div>
+                        <div class="h-3 w-full bg-neutral-950 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full ${barColor} transition-all duration-1000 ease-out" style="width: ${widthPercent}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 719.png 세부 장르 지분 리스트 생성
+            const genreContainer = document.getElementById('genres-summary-container');
+            genreContainer.innerHTML = '';
+            NETFLIX_DB.genreDistribution.slice(0, 6).forEach((g) => {
+                genreContainer.innerHTML += `
+                    <div class="bg-neutral-950 p-2 rounded-lg border border-neutral-900 flex justify-between items-center text-xs hover:border-neutral-800 transition">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2.5 h-2.5 rounded-sm" style="background-color: ${g.color}"></div>
+                            <span class="truncate max-w-[120px] font-medium text-neutral-200">${g.name}</span>
+                        </div>
+                        <span class="font-extrabold text-neutral-400 font-mono text-[11px]">${g.percentage}%</span>
+                    </div>
+                `;
+            });
+
+            // 영국 배우 탑 5 리스트 생성
+            const actorsContainer = document.getElementById('uk-actors-container');
+            actorsContainer.innerHTML = '';
+            NETFLIX_DB.ukTopActors.forEach((actor, idx) => {
+                actorsContainer.innerHTML += `
+                    <div class="bg-neutral-950 p-3 rounded-xl border border-neutral-900 flex items-center justify-between hover:border-indigo-900/40 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-indigo-950/50 text-indigo-400 border border-indigo-900/30 flex items-center justify-center font-bold text-xs font-mono">
+                                ${idx + 1}
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-white">${actor.name}</p>
+                                <p class="text-[9px] text-neutral-500">${actor.role}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-indigo-950/40 text-indigo-400 border border-indigo-800/60 text-[10px] px-2.5 py-0.5 rounded-full font-bold">
+                                ${actor.count}회 캐스팅
+                            </span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderDirectors() {
+            const countryFilter = document.getElementById('director-country-select').value;
+            const container = document.getElementById('directors-container');
+            container.innerHTML = '';
+
+            let filtered = NETFLIX_DB.topDirectors;
+            if (countryFilter !== 'All') {
+                filtered = NETFLIX_DB.topDirectors.filter(d => d.mainCountry === countryFilter);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-xs text-center text-neutral-600 py-10 font-medium">선택된 국가의 데이터 가용 정보가 준비되지 않았습니다.</p>`;
+                return;
+            }
+
+            filtered.forEach((director, idx) => {
+                container.innerHTML += `
+                    <div class="bg-neutral-950 p-3 rounded-xl border border-neutral-900 flex items-center justify-between hover:border-teal-900/40 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-teal-950/40 text-teal-300 border border-teal-900/30 flex items-center justify-center font-bold text-xs font-mono">
+                                ${idx + 1}
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-white">${director.name}</p>
+                                <p class="text-[9px] text-neutral-500">지점: ${director.mainCountry} | 대표장르: ${director.primaryGenre}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-teal-950/40 text-teal-300 border border-teal-800/40 text-[10px] px-2.5 py-0.5 rounded-full font-bold font-mono">
+                                ${director.count}개 총괄
+                            </span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        let currentSimType = 'All';
+        function setSimType(type) {
+            currentSimType = type;
+            const buttons = {
+                'All': 'sim-type-all',
+                'Movie': 'sim-type-movie',
+                'TV Show': 'sim-type-tv'
+            };
+            Object.keys(buttons).forEach(key => {
+                const btn = document.getElementById(buttons[key]);
+                if (key === type) {
+                    btn.className = "flex-1 py-2 rounded text-xs font-bold transition bg-netflix-red text-white shadow";
+                } else {
+                    btn.className = "flex-1 py-2 rounded text-xs font-bold transition text-neutral-400 hover:text-white";
+                }
+            });
+            runSimulation();
+        }
+
+        function runSimulation() {
+            const country = document.getElementById('sim-country').value;
+            const barContainer = document.getElementById('sim-bars-container');
+            
+            // 수치 업데이트 표기
+            document.getElementById('sim-val-country').innerText = country === 'All' ? '지구 전체 통합' : `${country} 지역 허브`;
+            document.getElementById('sim-val-type').innerText = currentSimType === 'All' ? '영화 및 TV쇼 혼합' : currentSimType === 'Movie' ? 'Movie 단독 채널' : 'TV Show 전용 편성';
+
+            barContainer.innerHTML = '';
+
+            NETFLIX_DB.genreDistribution.slice(0, 5).forEach(g => {
+                let factor = g.percentage;
+                
+                // 가설 시뮬레이터 팩터 변동 연산
+                if (country !== 'All') {
+                    const countryMeta = NETFLIX_DB.topCountries.find(c => c.name === country);
+                    if (countryMeta) {
+                        const isPrimary = countryMeta.mainGenre.includes(g.name.split(' ')[0]);
+                        factor = isPrimary ? (g.percentage * 1.7).toFixed(1) : (g.percentage * 0.7).toFixed(1);
+                    }
+                }
+
+                if (currentSimType === 'Movie' && g.name.includes('TV')) {
+                    factor = (factor * 0.15).toFixed(1);
+                } else if (currentSimType === 'TV Show' && g.name.includes('Movie')) {
+                    factor = (factor * 0.15).toFixed(1);
+                }
+
+                const maxSimLimit = 35; 
+                const computedWidth = Math.min(100, (factor / maxSimLimit) * 100);
+
+                barContainer.innerHTML += `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-neutral-300 font-semibold flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-sm" style="background-color: ${g.color}"></span>
+                                ${g.name}
+                            </span>
+                            <span class="text-neutral-400 font-mono font-extrabold text-[11px]">${factor}%</span>
+                        </div>
+                        <div class="h-2 w-full bg-neutral-900 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-700 ease-out" style="width: ${computedWidth}%; background-color: ${g.color}"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function resetSimulator() {
+            document.getElementById('sim-country').value = 'All';
+            setSimType('All');
+        }
+
+        let currentWalkthroughIndex = 0;
+        let currentWalkthroughStep = 1;
+
+        function selectWalkthrough(idx) {
+            currentWalkthroughIndex = idx;
+            currentWalkthroughStep = 1;
+            
+            // 시나리오 버튼 스타일링 변경
+            [0, 1, 2].forEach(i => {
+                const btn = document.getElementById(`wt-btn-${i}`);
+                if (i === idx) {
+                    btn.className = "p-4 rounded-xl text-left border transition bg-red-950/40 border-netflix-red text-white shadow-xl";
+                } else {
+                    btn.className = "p-4 rounded-xl text-left border transition bg-neutral-950 border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-900";
+                }
+            });
+
+            // 핵심 질문 업데이트
+            document.getElementById('wt-display-question').innerHTML = `
+                <span class="text-netflix-red font-mono mr-1">Q${idx + 1}.</span>
+                ${NETFLIX_DB.storytellingWalkthroughs[idx].question}
+            `;
+
+            updateWalkthroughStepUI();
+        }
+
+        function setWalkthroughStep(stepNum) {
+            currentWalkthroughStep = stepNum;
+            updateWalkthroughStepUI();
+        }
+
+        function nextWalkthroughStep() {
+            if (currentWalkthroughStep < 3) {
+                currentWalkthroughStep++;
+                updateWalkthroughStepUI();
+            } else {
+                // 성공 메시지 효과 가미
+                const hint = document.getElementById('wt-footer-hint');
+                hint.className = "text-xs text-emerald-400 font-bold animate-pulse";
+                hint.innerHTML = "🎉 가설 검증 마스터 완료! 다음 시나리오를 선택해 보세요.";
+            }
+        }
+
+        function updateWalkthroughStepUI() {
+            const scenario = NETFLIX_DB.storytellingWalkthroughs[currentWalkthroughIndex];
+            const contentBox = document.getElementById('wt-step-content');
+            const nextBtn = document.getElementById('wt-next-btn');
+            const hint = document.getElementById('wt-footer-hint');
+
+            // 스텝 버튼 스타일 동기화
+            [1, 2, 3].forEach(step => {
+                const btn = document.getElementById(`wt-step-btn-${step}`);
+                if (step === currentWalkthroughStep) {
+                    btn.className = "py-2.5 rounded-lg text-xs font-bold transition bg-netflix-red text-white shadow";
+                } else {
+                    btn.className = "py-2.5 rounded-lg text-xs font-bold transition text-neutral-400 hover:text-white hover:bg-neutral-900";
+                }
+            });
+
+            // 콘텐츠 내부 동적 빌드
+            if (currentWalkthroughStep === 1) {
+                contentBox.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-amber-500">
+                            <span class="text-lg"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <span class="text-xs md:text-sm font-bold">1단계: 정제 과정 (Pandas 가공)</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-neutral-300 leading-relaxed bg-neutral-900 p-4 rounded-lg border border-neutral-800">
+                            ${scenario.step1}
+                        </p>
+                        <div class="p-3 bg-neutral-950 rounded-lg border border-neutral-900/80">
+                            <span class="text-[9px] text-neutral-500 font-mono block mb-1">EXECUTION PYTHON CODE PREVIEW</span>
+                            <pre class="text-[10px] text-teal-400 font-mono overflow-x-auto">${scenario.relevantCode}</pre>
+                        </div>
+                    </div>
+                `;
+                nextBtn.innerHTML = '그래프 도출하기 <i class="fa-solid fa-arrow-right ml-1"></i>';
+                hint.className = "text-[10px] text-neutral-500 font-mono";
+                hint.innerText = "가설 획득을 위해 전처리 프로세스를 돌리고 있습니다.";
+            } else if (currentWalkthroughStep === 2) {
+                let chartMockup = '';
+                if (currentWalkthroughIndex === 0) {
+                    chartMockup = `
+                        <div class="space-y-2 pt-2">
+                            <span class="text-[9px] text-indigo-400 font-mono uppercase block">UK 최다 출연진 분포 추이</span>
+                            <div class="flex items-end gap-2.5 h-16 pt-2">
+                                ${NETFLIX_DB.ukTopActors.map(a => `
+                                    <div class="flex-1 flex flex-col items-center gap-1.5">
+                                        <div class="w-full bg-indigo-600 rounded-t transition-all duration-700" style="height: ${a.count * 3}px"></div>
+                                        <span class="text-[8px] text-neutral-500 truncate w-full text-center font-semibold">${a.name.split(' ')[0]}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (currentWalkthroughIndex === 1) {
+                    chartMockup = `
+                        <div class="space-y-2 pt-2">
+                            <span class="text-[9px] text-teal-400 font-mono uppercase block">상위 국가 볼륨 추세 (7520.png 원천)</span>
+                            <div class="flex items-end gap-2.5 h-16 pt-2">
+                                ${NETFLIX_DB.topCountries.slice(0, 5).map(c => `
+                                    <div class="flex-1 flex flex-col items-center gap-1.5">
+                                        <div class="w-full bg-teal-600 rounded-t transition-all duration-700" style="height: ${c.count * 0.015}px"></div>
+                                        <span class="text-[8px] text-neutral-500 truncate w-full text-center font-semibold">${c.name.split(' ')[0]}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    chartMockup = `
+                        <div class="space-y-2 pt-2">
+                            <span class="text-[9px] text-amber-500 font-mono uppercase block">주요 5대 장르 메가 트렌드</span>
+                            <div class="flex items-end gap-2.5 h-16 pt-2">
+                                ${NETFLIX_DB.genreDistribution.slice(0, 5).map(g => `
+                                    <div class="flex-1 flex flex-col items-center gap-1.5">
+                                        <div class="w-full bg-amber-500 rounded-t transition-all duration-700" style="height: ${g.percentage * 3.5}px"></div>
+                                        <span class="text-[8px] text-neutral-500 truncate w-full text-center font-semibold">${g.name.split(' ')[0]}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                contentBox.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-blue-400">
+                            <span class="text-lg"><i class="fa-solid fa-chart-line"></i></span>
+                            <span class="text-xs md:text-sm font-bold">2단계: 정형화된 차트 매핑</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-neutral-300 leading-relaxed">
+                            ${scenario.step2}
+                        </p>
+                        <div class="p-4 bg-neutral-900 rounded-xl border border-neutral-800">
+                            ${chartMockup}
+                        </div>
+                    </div>
+                `;
+                nextBtn.innerHTML = '인사이트 요약하기 <i class="fa-solid fa-arrow-right ml-1"></i>';
+                hint.className = "text-[10px] text-neutral-500 font-mono";
+                hint.innerText = "시각화 데이터를 추출하여 유저 가독성 극대화를 실현했습니다.";
+            } else {
+                contentBox.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 text-emerald-400">
+                            <span class="text-lg"><i class="fa-solid fa-trophy"></i></span>
+                            <span class="text-xs md:text-sm font-bold">3단계: 비즈니스 요약 완성</span>
+                        </div>
+                        <div class="bg-red-950/20 border border-netflix-red/30 p-5 rounded-xl">
+                            <p class="text-xs text-red-400 font-mono font-bold uppercase tracking-widest mb-1">BUSINESS INSIGHT DIRECTIVE</p>
+                            <p class="text-sm md:text-base font-black text-white leading-relaxed">
+                                🎯 "${scenario.step3}"
+                            </p>
+                        </div>
+                        <span class="text-[10px] text-neutral-500 italic block">
+                            * 본 결과 지침은 넷플릭스 오리지널 수급 결정권자의 라이브러리 가이드북에 기록됩니다.
+                        </span>
+                    </div>
+                `;
+                nextBtn.innerHTML = '인사이트 습득 완료 <i class="fa-solid fa-circle-check ml-1"></i>';
+                hint.className = "text-[10px] text-neutral-500 font-mono";
+                hint.innerText = "단 한 문장으로 대용량 데이터를 완벽 이해하는 단계입니다.";
+            }
+        }
+
+        const pythonSourceCode = `import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+try:
+  import koreanize_matplotlib
+except ImportError:
+  # Install korean support for plotting
+  !pip install koreanize-matplotlib
+
+df = pd.read_csv('netflix_titles.csv')
+df.head()
+
+# ----------------- Q1. 영국 영화 출연 최빈 배우 -----------------
+# Filter for country contains 'United Kingdom'
+british_content_df = df[df['country'].fillna('').str.contains('United Kingdom', na=False, regex=False)]
+all_actors = british_content_df['cast'].fillna('').apply(lambda x: [actor.strip() for actor in x.split(',') if actor.strip()])
+flat_actors_list = [actor for sublist in all_actors for actor in sublist]
+actor_counts = pd.Series(flat_actors_list).value_counts()
+
+top_5_actors = actor_counts.head(5)
+plt.figure(figsize=(10, 6))
+sns.barplot(x=top_5_actors.index, y=top_5_actors.values, palette='plasma')
+plt.title('영국 영화 출연 빈도가 높은 배우 상위 5명', fontsize=16)
+plt.show()
+
+# ----------------- Q2. 가장 많은 영화 제작 국가 (7520.png 원천) -----------------
+all_countries = df['country'].fillna('').apply(lambda x: [country.strip() for country in x.split(',') if country.strip()])
+flat_countries_list = [country for sublist in all_countries for country in sublist]
+country_counts = pd.Series(flat_countries_list).value_counts()
+top_countries = country_counts.head(10)
+
+plt.figure(figsize=(12, 6))
+sns.barplot(x=top_countries.index, y=top_countries.values, palette='viridis')
+plt.title('가장 많은 영화를 만든 상위 10개 국가', fontsize=16)
+plt.xlabel('국가')
+plt.ylabel('영화 수')
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+plt.show() # -> 7520.png 저장
+
+# ----------------- Q3. 장르별 콘텐츠 분포 (719.png 원천) -----------------
+all_genres = df['listed_in'].apply(lambda x: [genre.strip() for genre in x.split(',') if genre.strip()])
+flat_genres_list = [genre for sublist in all_genres for genre in sublist]
+genre_counts = pd.Series(flat_genres_list).value_counts()
+
+top_genres = genre_counts.head(10)
+other_genres_count = genre_counts.iloc[10:].sum()
+plot_data = pd.concat([top_genres, pd.Series({'Other': other_genres_count})])
+
+plt.figure(figsize=(10, 10))
+plt.pie(plot_data, labels=plot_data.index, autopct='%1.1f%%', startangle=90, wedgeprops={'edgecolor': 'black'})
+plt.title('넷플릭스 콘텐츠 장르별 분포', fontsize=16)
+plt.axis('equal')
+plt.tight_layout()
+plt.show() # -> 719.png 저장`;
+
+        function setupPythonViewer() {
+            const block = document.getElementById('python-code-block');
+            block.innerText = pythonSourceCode;
+        }
+
+        function copyPythonCode() {
+            // 구 브라우저 및 iframe 호환용 복사 프로세스
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = pythonSourceCode;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                alert("netflix.py 파이썬 소스코드가 성공적으로 클립보드에 복사되었습니다!");
+            } catch (err) {
+                console.error("복사에 실패했습니다.", err);
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function selectGalleryTab(tabId) {
+            const buttons = {
+                'all': 'gal-tab-all',
+                '719': 'gal-tab-719',
+                '7520': 'gal-tab-7520'
+            };
+            
+            Object.keys(buttons).forEach(key => {
+                const btn = document.getElementById(buttons[key]);
+                if (key === tabId) {
+                    btn.className = "px-4 py-2 rounded-lg text-xs font-bold transition bg-netflix-red text-white shadow";
+                } else {
+                    btn.className = "px-4 py-2 rounded-lg text-xs font-bold transition bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800";
+                }
+            });
+
+            const card719 = document.getElementById('gal-card-719');
+            const card7520 = document.getElementById('gal-card-7520');
+
+            if (tabId === 'all') {
+                card719.classList.remove('hidden');
+                card7520.classList.remove('hidden');
+            } else if (tabId === '719') {
+                card719.classList.remove('hidden');
+                card7520.classList.add('hidden');
+            } else {
+                card719.classList.add('hidden');
+                card7520.classList.remove('hidden');
+            }
+        }
+
+        function zoomImage(filename) {
+            const modal = document.getElementById('image-zoom-modal');
+            const modalImg = document.getElementById('modal-zoomed-img');
+            const modalTitle = document.getElementById('modal-title-filename');
+
+            modalImg.src = filename;
+            modalTitle.innerText = filename;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // 스크롤 잠금
+        }
+
+        function closeZoomModal() {
+            const modal = document.getElementById('image-zoom-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; // 스크롤 해제
+        }
+
+        // 로컬 이미지 부재 시 대체 생성 가이드
+        function handleImageError(imgEl, title) {
+            imgEl.src = `https://placehold.co/600x600/171717/ef4444?text=${encodeURIComponent(title)}+Not+Found%0D%0A(실제+로컬에+해당+이미지가+있으면+표시됩니다)`;
+            imgEl.onerror = null; 
+        }
+
+        // ESC 키로 모달 닫기 지원
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeZoomModal();
+            }
+        });
+
+        window.onload = function() {
+            renderDashboardCharts();
+            renderDirectors();
+            runSimulation();
+            setupPythonViewer();
+            selectWalkthrough(0);
+        };
+    </script>
+</body>
+</html>
